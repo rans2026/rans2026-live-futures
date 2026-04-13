@@ -1,0 +1,99 @@
+# =========================
+# VCS
+# =========================
+.git/
+.gitignore
+
+# =========================
+# Dependencies
+# =========================
+node_modules/
+vendor/
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# =========================
+# Build / Artifacts
+# =========================
+dist/
+build/
+out/
+runtime/
+*.log
+*.tmp
+*.cache
+
+# =========================
+# OS / Editor junk
+# =========================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# =========================
+# Secrets / Sensitive
+# =========================
+.env
+.env.*
+*.pem
+*.key
+*.crt
+secrets/
+credentials/
+*.tfvars
+
+# =========================
+# Terraform / Infra
+# =========================
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# =========================
+# Kubernetes
+# =========================
+kubeconfig*
+*.kubeconfig
+
+# =========================
+# Data / Large Files
+# =========================
+data/
+datasets/
+*.csv
+*.parquet
+*.feather
+
+# =========================
+# Trading / Backtesting
+# =========================
+backtests/
+results/
+logs/
+*.sqlite
+*.db
+
+# =========================
+# Coverage / Reports
+# =========================
+coverage/
+htmlcov/
+*.coverage
+
+# =========================
+# Generated Code
+# =========================
+gen/
+generated/
+
+# =========================
+# Misc
+# =========================
+tmp/
+.cache/

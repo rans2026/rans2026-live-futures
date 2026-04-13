@@ -1,0 +1,78 @@
+#!/bin/bash
+
+set -euo pipefail
+
+REQUIRED_PROJECT="rans2025-dev"
+REQUIRED_CONFIG="rans"
+WORK_PROJECT="pantheon-sandbox"
+
+CURRENT_PROJECT=$(gcloud config get-value project 2>/dev/null || echo "UNKNOWN")
+CURRENT_CONFIG=$(gcloud config configurations list --format="value(name)" --filter="is_active:true" 2>/dev/null || echo "UNKNOWN")
+
+echo ""
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🔒 RANS2025-live Terraform Safety Check"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+echo "Required Configuration: $REQUIRED_CONFIG"
+echo "Required Project:       $REQUIRED_PROJECT"
+echo ""
+echo "Current Configuration:  $CURRENT_CONFIG"
+echo "Current Project:        $CURRENT_PROJECT"
+echo ""
+
+if [[ "$CURRENT_PROJECT" == "$WORK_PROJECT" ]]; then
+  echo "❌❌❌ FATAL ERROR ❌❌❌"
+  echo ""
+  echo "🚨 YOU ARE TRYING TO DEPLOY PERSONAL INFRASTRUCTURE"
+  echo "🚨 TO YOUR WORK PROJECT: $WORK_PROJECT"
+  echo ""
+  echo "THIS WOULD BE VERY BAD!"
+  echo ""
+  echo "Run:"
+  echo "  gcloud config configurations activate $REQUIRED_CONFIG"
+  echo "  gcloud config set project $REQUIRED_PROJECT"
+  echo ""
+  exit 1
+fi
+
+if [[ "$CURRENT_PROJECT" != "$REQUIRED_PROJECT" ]]; then
+  echo "❌ ERROR: Wrong GCP Project"
+  echo ""
+  echo "Expected: $REQUIRED_PROJECT"
+  echo "Got:      $CURRENT_PROJECT"
+  echo ""
+  echo "Run:"
+  echo "  gcloud config configurations activate $REQUIRED_CONFIG"
+  echo "  gcloud config set project $REQUIRED_PROJECT"
+  echo ""
+  exit 1
+fi
+
+echo "✅ Project check passed: $CURRENT_PROJECT"
+echo "✅ Configuration check passed: $CURRENT_CONFIG"
+
+if [[ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ]]; then
+  if echo "$GOOGLE_APPLICATION_CREDENTIALS" | grep -q "ai-nagarajuvaraparla\|pantheon-sandbox"; then
+    echo "⚠️  Detected GOOGLE_APPLICATION_CREDENTIALS from wrong project"
+    echo "   Unsetting: $GOOGLE_APPLICATION_CREDENTIALS"
+    unset GOOGLE_APPLICATION_CREDENTIALS
+    echo "✅ Will use gcloud user credentials instead"
+  else
+    echo "✅ Using credentials: $GOOGLE_APPLICATION_CREDENTIALS"
+  fi
+else
+  SA_KEY_PATH="$HOME/.config/gcloud/rans2025/terraform-sa-key.json"
+
+  if [[ -f "$SA_KEY_PATH" ]]; then
+    export GOOGLE_APPLICATION_CREDENTIALS="$SA_KEY_PATH"
+    echo "✅ Using service account: terraform-sa-rans@rans2025-dev.iam.gserviceaccount.com"
+  else
+    echo "✅ Using gcloud user credentials: $(gcloud config get-value account)"
+  fi
+fi
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo ""
+
+exec terraform "$@"

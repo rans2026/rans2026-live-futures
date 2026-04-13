@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rans2025-live"
+version = "0.1.0"
+description = "Lightweight IBKR live trading runner"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115.0",
+  "ib-insync>=0.9.86",
+  "pydantic>=2.7.0",
+  "pydantic-settings>=2.2.1",
+  "python-multipart>=0.0.9",
+  "pytz>=2024.1",
+  "requests>=2.32.0",
+  "uvicorn>=0.30.0",
+  "rans-shared @ git+ssh://git@github.com-rans2026/rans2026/rans2026-platform.git@v0.1.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2.0",
+  "pytest-cov>=5.0.0",
+  "ruff>=0.5.0"
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
